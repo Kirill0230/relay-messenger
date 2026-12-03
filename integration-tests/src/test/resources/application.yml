@@ -1,0 +1,11 @@
+spring:
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+grpc:
+  server:
+    port: -1
+  client:
+    user-service:
+      address: static://localhost:9091
+      negotiation-type: plaintext

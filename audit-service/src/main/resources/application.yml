@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: relay-audit-service
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: ru.relay.application.abstractions
+        spring.json.value.default.type: ru.relay.application.abstractions.ChatEvent
+
+logging:
+  level:
+    ru.relay: ${LOG_LEVEL:INFO}

@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: relay-chat-service
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/chats}
+    username: ${DB_USER:relay}
+    password: ${DB_PASSWORD:relay}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+  liquibase:
+    change-log: classpath:db/chat-changelog.yaml
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+
+grpc:
+  client:
+    user-service:
+      address: ${USER_SERVICE_GRPC_ADDRESS:static://localhost:9091}
+      negotiation-type: plaintext
+
+relay:
+  user-client:
+    timeout: ${USER_SERVICE_TIMEOUT:800ms}
+    max-attempts: ${USER_SERVICE_MAX_ATTEMPTS:3}
+    retry-delay: ${USER_SERVICE_RETRY_DELAY:100ms}
+  kafka:
+    topic: ${CHAT_EVENTS_TOPIC:chat-events}
+    send-timeout: ${KAFKA_SEND_TIMEOUT:2s}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    ru.relay: ${LOG_LEVEL:INFO}

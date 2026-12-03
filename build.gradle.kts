@@ -1,46 +1,43 @@
 plugins {
-    kotlin("jvm") version "2.1.21"
-    kotlin("plugin.spring") version "2.1.21"
-    id("org.springframework.boot") version "3.5.6"
-    id("io.spring.dependency-management") version "1.1.7"
+    base
+    kotlin("jvm") version "2.1.21" apply false
+    kotlin("plugin.spring") version "2.1.21" apply false
+    id("org.springframework.boot") version "3.5.6" apply false
+    id("com.google.protobuf") version "0.9.4" apply false
+    id("org.jlleitschuh.gradle.ktlint") version "12.1.2"
 }
 
-group = "ru.relay"
-version = "0.0.1-SNAPSHOT"
+allprojects {
+    group = "ru.relay"
+    version = "0.0.1-SNAPSHOT"
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+    repositories {
+        mavenCentral()
     }
 }
 
-repositories {
-    mavenCentral()
-}
+subprojects {
+    pluginManager.withPlugin("java") {
+        extensions.configure<JavaPluginExtension> {
+            toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+        }
+        dependencies.add("implementation", dependencies.platform("org.springframework.boot:spring-boot-dependencies:3.5.6"))
+        tasks.withType<Test>().configureEach {
+            useJUnitPlatform()
+        }
+    }
 
-dependencies {
-    implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("org.springframework.boot:spring-boot-starter-validation")
-    implementation("org.springframework.boot:spring-boot-starter-jdbc")
-    implementation("org.liquibase:liquibase-core")
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin")
-    implementation("org.jetbrains.kotlin:kotlin-reflect")
-    runtimeOnly("org.postgresql:postgresql")
-
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
-    testImplementation("org.springframework.boot:spring-boot-testcontainers")
-    testImplementation("org.testcontainers:postgresql")
-    testImplementation("org.testcontainers:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
-
-kotlin {
-    compilerOptions {
-        freeCompilerArgs.addAll("-Xjsr305=strict")
+    pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+        apply(plugin = "org.jlleitschuh.gradle.ktlint")
+        extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension> {
+            compilerOptions.freeCompilerArgs.add("-Xjsr305=strict")
+        }
+        extensions.configure<org.jlleitschuh.gradle.ktlint.KtlintExtension> {
+            version.set("1.5.0")
+        }
     }
 }
 
-tasks.withType<Test> {
-    useJUnitPlatform()
+ktlint {
+    version.set("1.5.0")
 }
