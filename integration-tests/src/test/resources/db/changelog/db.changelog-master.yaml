@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/001-init.sql
+  - include:
+      file: db/changelog/changes/002-split-chats.sql
+  - include:
+      file: db/changelog/changes/103-user-credentials.sql
+  - include:
+      file: db/changelog/changes/104-chat-messages.sql
+  - include:
+      file: db/changelog/changes/105-user-bio.sql
+  - include:
+      file: db/changelog/changes/106-chat-read-state.sql
+  - include:
+      file: db/changelog/changes/107-user-avatar.sql
+  - include:
+      file: db/changelog/changes/108-group-avatar.sql
