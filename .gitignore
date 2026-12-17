@@ -1,0 +1,12 @@
+.idea/
+.gradle/
+build/
+*.iml
+
+client/local.properties
+client/.kotlin/
+client/iosApp/Info.plist
+client/iosApp/*.xcodeproj/
+
+.relay-auth.env
+.kotlin/

@@ -1,0 +1,65 @@
+services:
+  - type: web
+    name: relay-users
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    dockerfilePath: ./docker/user-service.Dockerfile
+    healthCheckPath: /actuator/health/readiness
+    envVars:
+      - fromGroup: relay-session
+      - key: SERVER_PORT
+        value: "8081"
+      - key: PORT
+        value: "8081"
+      - key: DB_POOL_SIZE
+        value: "4"
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+
+  - type: web
+    name: relay-chats
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    dockerfilePath: ./docker/chat-service.Dockerfile
+    healthCheckPath: /actuator/health/readiness
+    envVars:
+      - fromGroup: relay-session
+      - key: SERVER_PORT
+        value: "8080"
+      - key: PORT
+        value: "8080"
+      - key: DB_POOL_SIZE
+        value: "4"
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: USER_SERVICE_GRPC_HOST
+        fromService:
+          type: web
+          name: relay-users
+          property: host
+      - key: KAFKA_BOOTSTRAP_SERVERS
+        sync: false
+      - key: KAFKA_SEND_TIMEOUT
+        value: 6s
+      - key: SPRING_KAFKA_SECURITY_PROTOCOL
+        value: SASL_SSL
+      - key: SPRING_KAFKA_PROPERTIES_SASL_MECHANISM
+        value: PLAIN
+      - key: SPRING_KAFKA_PROPERTIES_SASL_JAAS_CONFIG
+        sync: false
+
+envVarGroups:
+  - name: relay-session
+    envVars:
+      - key: RELAY_SESSION_SECRET
+        generateValue: true

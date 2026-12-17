@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/101-users.sql
+  - include:
+      file: db/changelog/changes/103-user-credentials.sql
+  - include:
+      file: db/changelog/changes/105-user-bio.sql
+  - include:
+      file: db/changelog/changes/107-user-avatar.sql
